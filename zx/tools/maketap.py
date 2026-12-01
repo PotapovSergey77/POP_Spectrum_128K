@@ -117,11 +117,22 @@ def main(argv):
     # The levels after the first: each a bare data block, no header, which
     # the game loads itself with the ROM's LD-BYTES when the one before is
     # left by its stairs -- the tape going on where the loader stopped.
-    for path in levels:
+    # Each level's blocks -- the princess's scene before it, the level, its
+    # character set -- have a flag of their own, 0xFF less the level that
+    # was (tapeblk: CPL of curlev): a block that went wrong, or that the tape
+    # ran on past while he played, is waited for, where a 0xFF on them all
+    # took the next block of the same length -- level seven missed, ten came
+    # in as seven.
+    group = -1
+    for i, path in enumerate(levels):
+        if not os.path.basename(path).startswith('chset') and not (
+                i and os.path.basename(levels[i - 1]).startswith('cut')):
+            group += 1
+        assert group < 0x80, 'флагов уровней не хватило'
         payload = open(path, 'rb').read()
-        tap += t.data(payload)
+        tap += t.data(payload, 0xFF - group)
         manifest.append({'file': path, 'addr': None, 'bank': None,
-                         'level': True})
+                         'level': True, 'flag': 0xFF - group})
 
     open(out, 'wb').write(tap)
     json.dump(manifest, open(os.path.splitext(out)[0] + '.banks.json', 'w'))
@@ -130,7 +141,8 @@ def main(argv):
     print('   заставка             -> 4000')
     for m in manifest:
         if m.get('level'):
-            print('   %-18s    уровень, грузит игра' % os.path.basename(m['file']))
+            print('   %-18s    уровень, грузит игра, флаг %02X'
+                  % (os.path.basename(m['file']), m['flag']))
             continue
         print('   %-18s -> %04X%s' % (os.path.basename(m['file']), m['addr'],
                                       '' if m['bank'] is None

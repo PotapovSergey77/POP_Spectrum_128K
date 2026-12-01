@@ -33,8 +33,8 @@ def header(ftype, name, length, param1, param2):
     return _block(0x00, payload)
 
 
-def data(payload):
-    return _block(0xFF, payload)
+def data(payload, flag=0xFF):
+    return _block(flag, payload)
 
 
 def code_file(name, payload, address):

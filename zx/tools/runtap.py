@@ -66,7 +66,7 @@ def boot(path):
     """
     manifest = os.path.splitext(path)[0] + '.banks.json'
     banks = json.load(open(manifest))
-    levels = [m['file'] for m in banks if m.get('level')]
+    levels = [(m['file'], m.get('flag')) for m in banks if m.get('level')]
     banks = [m for m in banks if not m.get('level')]
     cpu = z80.Z80()
     cpu.mem[0x5B5C] = 0x00          # BANKM, as 128 BASIC leaves it
@@ -115,7 +115,7 @@ def tape_levels(cpu, path, levels):
     queue = list(levels)
 
     def load(cpu):
-        data = open(queue.pop(0), 'rb').read()
+        data = open(queue.pop(0)[0], 'rb').read()
         at = s['level'] - 0xC000
         bank = s['BANK_BG']
         if cpu.page == bank:
@@ -125,7 +125,11 @@ def tape_levels(cpu, path, levels):
         cpu.f |= 1                      # carry: loaded
         cpu.iff1 = cpu.iff2 = 1         # LD-BYTES leaves them on
     def load_at(cpu):
-        data = open(queue.pop(0), 'rb').read()
+        path, flag = queue.pop(0)
+        # the flag tapeblk asks for, as maketap gave the block
+        if flag is not None and 'curlev' in s:
+            assert flag == 0xFF ^ cpu.mem[s['curlev']], (path, flag, cpu.mem[s['curlev']])
+        data = open(path, 'rb').read()
         assert len(data) == cpu.de, (len(data), cpu.de)
         cpu.mem[cpu.hl:cpu.hl + len(data)] = data
         cpu.f |= 1
