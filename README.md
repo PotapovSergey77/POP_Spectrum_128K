@@ -38,7 +38,10 @@ Load the tape with the 128K loader. The tape has a loader of its own: the title 
 and then the rest loads with a per cent counter at the bottom right. It reads the tape at the ROM's
 speed, but not through the ROM, so an emulator's ROM fast-loading does not apply to it (in Fuse,
 "Accelerate loaders" speeds it up). After level one the game reads each next level from the tape
-itself, so leave the tape in and let it play on when a level is finished.
+itself. When it shows START THE TAPE, play the tape. When it shows STOP THE TAPE, stop the tape
+straight away, before the next level's block starts. If you stop the tape too late and the game
+misses the start of a level's block, it waits at START THE TAPE: rewind a little and play again.
+It never loads another level in place of the one it needs.
 
 | Key | Action |
 |---|---|
