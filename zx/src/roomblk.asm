@@ -1474,8 +1474,11 @@ tbagain:        push    hl
                 push    de
                 push    hl
                 pop     ix
-                ld      a, 0xff
-                scf
+                ld      a, (curlev)     ; the flag: each level's blocks their
+                cpl                     ; own (maketap), 0xFF less the level
+                scf                     ; that was -- a block missed is waited
+                                        ; for, not another level's same length
+                                        ; taken in its place
                 inc     d               ; 0x0556 on
                 ex      af, af'
                 dec     d
